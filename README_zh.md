@@ -1,6 +1,8 @@
-# wechat-claude-code
+# wechat-claude-code-win
 
 [English](README.md) | **中文**
+
+> 这是 [wechat-claude-code](https://github.com/Wechat-ggGitHub/wechat-claude-code) 的 Windows 分支，增加了原生 Windows 支持（PowerShell 脚本 + Task Scheduler）。
 
 一个 [Claude Code](https://claude.ai/claude-code) Skill，将个人微信桥接到本地 Claude Code。通过手机微信与 Claude 对话——文字、图片、权限审批、斜杠命令，全部支持。
 
@@ -11,13 +13,13 @@
 - 权限审批——在微信中回复 `y`/`n` 控制工具执行
 - 斜杠命令——`/help`、`/clear`、`/model`、`/status`、`/skills`
 - 在微信中触发任意已安装的 Claude Code Skill
-- 跨平台——macOS（launchd）、Linux（systemd + nohup 回退）
+- 跨平台——macOS（launchd）、Linux（systemd + nohup 回退）、Windows（Task Scheduler）
 - 会话持久化——跨消息恢复上下文
 
 ## 前置条件
 
 - Node.js >= 18
-- macOS 或 Linux
+- macOS、Linux 或 Windows
 - 个人微信账号（需扫码绑定）
 - 已安装 [Claude Code](https://docs.anthropic.com/en/docs/claude-code)（含 `@anthropic-ai/claude-agent-sdk`）
 
@@ -49,11 +51,13 @@ npm run setup
 ### 2. 启动服务
 
 ```bash
-npm run daemon -- start
+npm run daemon -- start      # macOS / Linux
+npm run daemon:win -- start   # Windows
 ```
 
 - **macOS**：注册 launchd 代理，实现开机自启和自动重启
 - **Linux**：使用 systemd 用户服务（无 systemd 时回退到 nohup）
+- **Windows**：注册 Task Scheduler 任务，实现登录自启
 
 ### 3. 在微信中聊天
 
@@ -62,10 +66,15 @@ npm run daemon -- start
 ### 4. 管理服务
 
 ```bash
-npm run daemon -- status   # 查看运行状态
-npm run daemon -- stop     # 停止服务
-npm run daemon -- restart  # 重启服务（代码更新后使用）
-npm run daemon -- logs     # 查看最近日志
+npm run daemon -- status   # 查看运行状态（macOS/Linux）
+npm run daemon -- stop     # 停止服务（macOS/Linux）
+npm run daemon -- restart  # 重启服务（代码更新后使用）（macOS/Linux）
+npm run daemon -- logs     # 查看最近日志（macOS/Linux）
+
+npm run daemon:win -- status   # 查看运行状态（Windows）
+npm run daemon:win -- stop     # 停止服务（Windows）
+npm run daemon:win -- restart  # 重启服务（代码更新后使用）（Windows）
+npm run daemon:win -- logs     # 查看最近日志（Windows）
 ```
 
 ## 微信端命令

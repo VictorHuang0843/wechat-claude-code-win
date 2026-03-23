@@ -1,16 +1,16 @@
 ---
-name: wechat-claude-code
-description: 微信消息桥接 - 在微信中与 Claude Code 聊天。支持文字对话、图片识别、权限审批、斜杠命令。
+name: wechat-claude-code-win
+description: 微信消息桥接（Windows 分支）- 在微信中与 Claude Code 聊天。支持文字对话、图片识别、权限审批、斜杠命令。
 ---
 
-# WeChat Claude Code Bridge
+# WeChat Claude Code Bridge (Windows)
 
-通过个人微信与本地 Claude Code 进行对话。
+通过个人微信与本地 Claude Code 进行对话。（Windows 分支版）
 
 ## 前置条件
 
 - Node.js >= 18
-- macOS（daemon 使用 launchd 管理）
+- macOS/Linux（daemon 使用 launchd/systemd 管理）或 Windows（daemon 使用 Task Scheduler 管理）
 - 个人微信账号（需扫码绑定）
 - 已安装 Claude Code（`@anthropic-ai/claude-agent-sdk`）
 
@@ -53,7 +53,10 @@ ls ~/.wechat-claude-code/accounts/*.json 2>/dev/null | head -1
 ### 第 3 步：检查 daemon 运行状态
 
 ```bash
+# macOS/Linux
 cd ~/.claude/skills/wechat-claude-code && npm run daemon -- status
+# Windows
+cd ~/.claude/skills/wechat-claude-code && npm run daemon:win -- status
 ```
 
 ### 第 4 步：根据状态展示信息
@@ -93,14 +96,14 @@ cd ~/.claude/skills/wechat-claude-code && npm run daemon -- status
 
 所有命令的工作目录为 `~/.claude/skills/wechat-claude-code`。
 
-| 命令 | 执行 | 说明 |
-|------|------|------|
-| setup | `npm run setup` | 首次安装向导：生成 QR 码 → 微信扫码 → 配置工作目录 |
-| start | `npm run daemon -- start` | 启动 launchd 守护进程（开机自启、自动重启） |
-| stop | `npm run daemon -- stop` | 停止守护进程 |
-| restart | `npm run daemon -- restart` | 重启守护进程 |
-| status | `npm run daemon -- status` | 查看运行状态 |
-| logs | `npm run daemon -- logs` | 查看最近日志（tail -100） |
+| 命令 | macOS/Linux 执行 | Windows 执行 | 说明 |
+|------|------------------|--------------|------|
+| setup | `npm run setup` | `npm run setup` | 首次安装向导：生成 QR 码 → 微信扫码 → 配置工作目录 |
+| start | `npm run daemon -- start` | `npm run daemon:win -- start` | 启动守护进程（开机自启、自动重启） |
+| stop | `npm run daemon -- stop` | `npm run daemon:win -- stop` | 停止守护进程 |
+| restart | `npm run daemon -- restart` | `npm run daemon:win -- restart` | 重启守护进程 |
+| status | `npm run daemon -- status` | `npm run daemon:win -- status` | 查看运行状态 |
+| logs | `npm run daemon -- logs` | `npm run daemon:win -- logs` | 查看最近日志 |
 
 ## 权限审批
 

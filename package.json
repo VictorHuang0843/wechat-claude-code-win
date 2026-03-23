@@ -1,5 +1,5 @@
 {
-  "name": "wechat-claude-code",
+  "name": "wechat-claude-code-win",
   "version": "1.0.0",
   "description": "Chat with Claude Code from WeChat - a Claude Code Skill that bridges personal WeChat to local Claude Code",
   "type": "module",
@@ -10,7 +10,8 @@
     "dev": "tsc --watch",
     "test": "node --test dist/tests/*.test.js",
     "setup": "node dist/main.js setup",
-    "daemon": "bash scripts/daemon.sh"
+    "daemon": "bash scripts/daemon.sh",
+    "daemon:win": "powershell -ExecutionPolicy Bypass -File scripts/daemon.ps1"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.1.0",

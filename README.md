@@ -1,6 +1,8 @@
-# wechat-claude-code
+# wechat-claude-code-win
 
 **English** | [中文](README_zh.md)
+
+> This is a Windows-focused fork of [wechat-claude-code](https://github.com/Wechat-ggGitHub/wechat-claude-code), adding native Windows support via PowerShell scripts and Task Scheduler.
 
 A [Claude Code](https://claude.ai/claude-code) Skill that bridges personal WeChat to your local Claude Code. Chat with Claude from your phone via WeChat — text, images, permission approvals, slash commands, all supported.
 
@@ -11,13 +13,13 @@ A [Claude Code](https://claude.ai/claude-code) Skill that bridges personal WeCha
 - Permission approval — reply `y`/`n` in WeChat to approve Claude's tool use
 - Slash commands — `/help`, `/clear`, `/model`, `/status`, `/skills`
 - Launch any installed Claude Code skill from WeChat
-- Cross-platform — macOS (launchd), Linux (systemd + nohup fallback)
+- Cross-platform — macOS (launchd), Linux (systemd + nohup fallback), Windows (Task Scheduler)
 - Session persistence — resume conversations across messages
 
 ## Prerequisites
 
 - Node.js >= 18
-- macOS or Linux
+- macOS, Linux, or Windows
 - Personal WeChat account (QR code binding required)
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) with `@anthropic-ai/claude-agent-sdk` installed
 
@@ -49,11 +51,13 @@ A QR code image will open — scan it with WeChat. Then configure your working d
 ### 2. Start the daemon
 
 ```bash
-npm run daemon -- start
+npm run daemon -- start    # macOS / Linux
+npm run daemon:win -- start  # Windows
 ```
 
 - **macOS**: registers a launchd agent for auto-start and auto-restart
 - **Linux**: uses systemd user service (falls back to nohup if systemd unavailable)
+- **Windows**: registers a Task Scheduler task for auto-start at logon
 
 ### 3. Chat in WeChat
 
@@ -62,10 +66,15 @@ Send any message in WeChat to start chatting with Claude Code.
 ### 4. Manage the service
 
 ```bash
-npm run daemon -- status   # Check if running
-npm run daemon -- stop     # Stop the daemon
-npm run daemon -- restart  # Restart (after code updates)
-npm run daemon -- logs     # View recent logs
+npm run daemon -- status   # Check if running (macOS/Linux)
+npm run daemon -- stop     # Stop the daemon (macOS/Linux)
+npm run daemon -- restart  # Restart (after code updates) (macOS/Linux)
+npm run daemon -- logs     # View recent logs (macOS/Linux)
+
+npm run daemon:win -- status   # Check if running (Windows)
+npm run daemon:win -- stop     # Stop the daemon (Windows)
+npm run daemon:win -- restart  # Restart (after code updates) (Windows)
+npm run daemon:win -- logs     # View recent logs (Windows)
 ```
 
 ## WeChat Commands
