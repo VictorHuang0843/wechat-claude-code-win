@@ -37,7 +37,18 @@ export interface TextItem {
 }
 
 export interface ImageItem {
-  cdn_media: CDNMedia;
+  cdn_media?: CDNMedia;
+  aeskey?: string;
+  aes_key?: string;
+  media?: {
+    encrypt_query_param: string;
+  };
+  url?: string;
+  mid_size?: number;
+  thumb_size?: number;
+  thumb_height?: number;
+  thumb_width?: number;
+  hd_size?: number;
 }
 
 export interface VoiceItem {
@@ -46,8 +57,15 @@ export interface VoiceItem {
 }
 
 export interface FileItem {
-  cdn_media: CDNMedia;
+  cdn_media?: CDNMedia;
+  media?: {
+    encrypt_query_param: string;
+    aes_key?: string;
+  };
+  aes_key?: string;
   file_name?: string;
+  md5?: string;
+  len?: string;
 }
 
 export interface VideoItem {
@@ -68,6 +86,7 @@ export interface MessageItem {
 export interface WeixinMessage {
   seq?: number;
   message_id?: number;
+  client_id?: string;
   from_user_id?: string;
   to_user_id?: string;
   create_time_ms?: number;

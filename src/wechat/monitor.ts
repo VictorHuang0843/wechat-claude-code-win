@@ -70,10 +70,16 @@ export function createMonitor(api: WeChatApi, callbacks: MonitorCallbacks) {
               }
             }
             try {
-              await callbacks.onMessage(msg);
+              // Non-blocking: fire-and-forget so the poll loop can continue
+              // and receive permission responses (y/n) while Claude is still processing
+              callbacks.onMessage(msg).catch((err: unknown) => {
+                const msg2 = err instanceof Error ? err.message : String(err);
+                logger.error('Error processing message', { error: msg2, messageId: msg.message_id });
+              });
             } catch (err) {
+              //同步异常理论上不会发生，但保留防御
               const msg2 = err instanceof Error ? err.message : String(err);
-              logger.error('Error processing message', { error: msg2, messageId: msg.message_id });
+              logger.error('Error processing message (sync)', { error: msg2, messageId: msg.message_id });
             }
           }
         }

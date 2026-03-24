@@ -101,4 +101,65 @@ export class WeChatApi {
       { file_type: fileType, file_size: fileSize, file_name: fileName },
     );
   }
+
+  /** Download media content using msg_id and client_id. */
+  async downloadMedia(
+    msgId: number,
+    clientId: string,
+    fromUserId: string,
+  ): Promise<Buffer> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30_000);
+
+    const url = `${this.baseUrl}/ilink/bot/getdownloadurl`;
+    const body = {
+      msg_id: msgId,
+      client_id: clientId,
+      from_user_id: fromUserId,
+    };
+
+    logger.debug('Download URL API request', { url, body });
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: this.headers(),
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+
+      clearTimeout(timer);
+
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(`Download URL API failed: ${response.status}: ${text}`);
+      }
+
+      const json = await response.json() as { url?: string; data?: string; content?: string };
+      logger.debug('Download URL API response', json);
+
+      // If API returns a URL, fetch the actual content
+      if (json.url) {
+        const fetchController = new AbortController();
+        const fetchTimer = setTimeout(() => fetchController.abort(), 30_000);
+        const fileResponse = await fetch(json.url, { signal: fetchController.signal });
+        clearTimeout(fetchTimer);
+
+        if (!fileResponse.ok) {
+          throw new Error(`Failed to fetch media from URL: ${fileResponse.status}`);
+        }
+
+        return Buffer.from(await fileResponse.arrayBuffer());
+      }
+
+      // If API returns base64 data directly
+      if (json.data) {
+        return Buffer.from(json.data, 'base64');
+      }
+
+      throw new Error('Download URL API returned no usable data');
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 }

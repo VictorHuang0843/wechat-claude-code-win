@@ -181,7 +181,7 @@ async function runDaemon(): Promise<void> {
 
   const callbacks: MonitorCallbacks = {
     onMessage: async (msg: WeixinMessage) => {
-      await handleMessage(msg, account, session, sessionStore, permissionBroker, sender, config, sharedCtx);
+      await handleMessage(msg, api, account, session, sessionStore, permissionBroker, sender, config, sharedCtx);
     },
     onSessionExpired: () => {
       logger.warn('Session expired, will keep retrying...');
@@ -214,6 +214,7 @@ async function runDaemon(): Promise<void> {
 
 async function handleMessage(
   msg: WeixinMessage,
+  api: WeChatApi,
   account: AccountData,
   session: Session,
   sessionStore: ReturnType<typeof createSessionStore>,
@@ -308,6 +309,9 @@ async function handleMessage(
         permissionBroker,
         sender,
         config,
+        api,
+        msg.message_id,
+        msg.client_id,
       );
       return;
     }
@@ -338,6 +342,9 @@ async function handleMessage(
     permissionBroker,
     sender,
     config,
+    api,
+    msg.message_id,
+    msg.client_id,
   );
 }
 
@@ -356,6 +363,9 @@ async function sendToClaude(
   permissionBroker: ReturnType<typeof createPermissionBroker>,
   sender: ReturnType<typeof createSender>,
   config: ReturnType<typeof loadConfig>,
+  api: WeChatApi,
+  msgId?: number,
+  msgClientId?: string,
 ): Promise<void> {
   // Set state to processing
   session.state = 'processing';
@@ -365,7 +375,7 @@ async function sendToClaude(
     // Download image if present
     let images: QueryOptions['images'];
     if (imageItem) {
-      const base64DataUri = await downloadImage(imageItem);
+      const base64DataUri = await downloadImage(imageItem, api, msgId, msgClientId, fromUserId);
       if (base64DataUri) {
         // Convert data URI to the format Claude expects
         const matches = base64DataUri.match(/^data:([^;]+);base64,(.+)$/);
